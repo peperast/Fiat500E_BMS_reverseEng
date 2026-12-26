@@ -1,0 +1,72 @@
+VERSION "Fiat 500e BPCM-EVCU bus (BPCM B3/B2), reverse engineered 2026-12"
+
+
+NS_ :
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	BA_DEF_DEF_
+	VAL_TABLE_
+
+BS_:
+
+BU_: BPCM EVCU Node_A040
+
+
+BO_ 2186846278 BPCM_0258: 6 BPCM
+ SG_ ContactorStatus : 15|8@0+ (1,0) [0|255] "" EVCU
+ SG_ PackCurrent : 23|11@0+ (0.5,-512) [-512|511.5] "A" EVCU
+ SG_ Counter_0258 : 28|2@0+ (1,0) [0|3] "" EVCU
+ SG_ PackVoltage : 39|12@0+ (0.125,0) [0|511.875] "V" EVCU
+
+BO_ 2252382278 BPCM_0640: 7 BPCM
+ SG_ CellVoltageAvg : 7|13@0+ (1,0) [0|8191] "mV" EVCU
+ SG_ CellVoltageMax : 23|13@0+ (1,0) [0|8191] "mV" EVCU
+ SG_ CellVoltageMin : 39|13@0+ (1,0) [0|8191] "mV" EVCU
+
+BO_ 2285412422 BPCM_0838: 7 BPCM
+ SG_ ChargePowerLimit10s : 7|9@0+ (0.25,0) [0|127.75] "kW" EVCU
+ SG_ ChargePowerLimit2s : 14|9@0+ (0.25,0) [0|127.75] "kW" EVCU
+ SG_ ChargePowerLimit30s : 21|9@0+ (0.25,0) [0|127.75] "kW" EVCU
+ SG_ DischargePowerLimit10s : 28|9@0+ (0.25,0) [0|127.75] "kW" EVCU
+ SG_ DischargePowerLimit2s : 35|9@0+ (0.25,0) [0|127.75] "kW" EVCU
+ SG_ DischargePowerLimit30s : 42|9@0+ (0.25,0) [0|127.75] "kW" EVCU
+
+BO_ 2285936710 BPCM_0840: 8 BPCM
+ SG_ CoolantInletTemp : 7|8@0+ (1,-40) [-40|215] "degC" EVCU
+ SG_ CoolantOutletTemp : 15|8@0+ (1,-40) [-40|215] "degC" EVCU
+ SG_ ModuleTempMax : 30|8@0+ (1,-40) [-40|215] "degC" EVCU
+ SG_ ModuleTempMin : 37|8@0+ (1,-40) [-40|215] "degC" EVCU
+
+BO_ 2286460998 BPCM_0848: 2 BPCM
+ SG_ SOC : 7|8@0+ (0.392156862745,0) [0|100] "%" EVCU
+
+BO_ 2386600006 BPCM_0E40: 8 BPCM
+ SG_ RadiatorInletTemp : 52|8@0+ (1,-40) [-40|215] "degC" EVCU
+
+BO_ 2214633538 EVCU_0400: 7 EVCU
+ SG_ HVRequest : 39|8@0+ (1,0) [0|255] "" BPCM
+
+BO_ 2183962688 A040_022C: 3 Node_A040
+ SG_ PowerMode : 23|8@0+ (1,0) [0|255] "" BPCM,EVCU
+
+
+CM_ "Decoded from SavvyCAN logs of a 2016 Fiat 500e (2015 BPCM), checked against AlfaOBD BPCM readouts. IDs are 29-bit; the last three hex digits appear to be the sender's address (A046 = BPCM, A042 = EVCU). Bus runs at 500 kbit/s on BPCM pins B3 (CAN+) / B2 (CAN-).";
+CM_ BU_ Node_A040 "Unidentified sender at address A040; its 022C frame carries the power mode (probably body control module).";
+CM_ BO_ 2186846278 "10 ms. Byte 0 and bits 0-2 of byte 3 not decoded.";
+CM_ SG_ 2186846278 ContactorStatus "0x38 open, 0x3A closed, 0x39 after opening.";
+CM_ SG_ 2186846278 PackCurrent "Positive = discharge. Invalid when byte 2 = 0xFF (contactors open) or bytes 2-3 = 0. Scale confirmed with BPCM lifetime charge Ah counter.";
+CM_ SG_ 2186846278 Counter_0258 "2-bit rolling counter.";
+CM_ SG_ 2186846278 PackVoltage "Matches AlfaOBD pack sensor within about 0.5 V.";
+CM_ BO_ 2252382278 "20 ms. Low 3 bits of each 16-bit field and byte 6 not decoded.";
+CM_ BO_ 2285412422 "Discharge limits appear capped at 125 kW.";
+CM_ BO_ 2285936710 "Bytes 2, 6, 7 and the remaining bits not decoded.";
+CM_ SG_ 2286460998 SOC "BPCM SOC, matched dash SOC once the BPCM's estimate settled.";
+CM_ SG_ 2214633538 HVRequest "0x02 HV wanted (before precharge), 0x03 after the BPCM reports closed. At key-off the BPCM opened ~200 ms after PowerMode changed and before this went back to 0x02.";
+CM_ SG_ 2183962688 PowerMode "0x07 waking, 0x37 awake (door open or key on; key-on itself does not change it), 0x87 ready, 0xE7 briefly at key-off.";
+
+VAL_ 2186846278 ContactorStatus 56 "Open" 57 "Opened" 58 "Closed" ;
+VAL_ 2214633538 HVRequest 0 "None" 2 "HV_Requested" 3 "Closed_Ack" ;
+VAL_ 2183962688 PowerMode 7 "Waking" 55 "Awake" 135 "Ready" 231 "KeyOff" ;
